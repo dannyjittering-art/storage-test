@@ -1,12 +1,177 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>保存テスト</title>
-<style>body{background:#f7f5ee;color:#183747;font:17px/1.8 system-ui;margin:0}main{margin:8vh auto;padding:28px;max-width:580px;border-top:4px solid #b79959;background:white}h1{font-size:25px}button{color:white;background:#143b4b;padding:10px 20px;border:none;font:inherit}</style>
-<main>STORAGE TEST<h1>ブラウザ保存テスト</h1><strong id="result"></strong><p>このページを表示しているタブを、ブラウザの更新ボタンで再読み込みしてください。2回目に「引継ぎ成功」と出れば、この環境で前回の記録が読めています。</p><button id="reset">テスト記録を消す</button></main>
+<!doctype html><html lang="ja"><head><meta name="robots" content="noindex"><script src="https://accounts.google.com/gsi/client" async defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YS図書館</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162f3e;background:#f7f5ee;font:15px/1.75 system-ui,sans-serif}header{background:#102f40;color:#fff;border-bottom:4px solid #b79959}main,header div{max-width:940px;margin:auto;padding:24px 5%}h1,h2,h3{font-family:serif;margin:0;line-height:1.5}h1{font-size:32px;letter-spacing:.15em}small{color:#876428;letter-spacing:.12em;font-weight:bold}header small{color:#e1c689}section{background:white;border:1px solid #d6d2c3;padding:24px;margin-bottom:24px}button,input,select{font:inherit;border:1px solid #bbb8aa;background:white;padding:6px 10px;color:inherit;max-width:100%}button{cursor:pointer}button:hover{background:#ebebdf}button:disabled{opacity:.45}#draw,#open{background:#163d50;color:white}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}input{flex:1;min-width:150px}p,pre,h2,h3{overflow-wrap:anywhere}pre{font:inherit;white-space:pre-wrap}#list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #d5d3c7;padding:13px}span,#meta,#count{font-size:13px;color:#586b74}dialog{max-width:min(92%,780px);max-height:90vh;border:0;color:inherit;padding:24px}dialog::backdrop{background:#102f40bb}select{min-width:0}#book{max-height:290px;overflow:auto}#book button{overflow-wrap:anywhere}#pin{background:#163d50;color:white}dialog nav{position:sticky;top:0;background:white;padding:6px 0}details{margin:20px 0}summary{cursor:pointer}#snippet{white-space:pre-line}#status{white-space:pre-wrap}
+
+dialog{color-scheme:light;background-color:#fff;color:#162f3e}
+dialog nav{background-color:#fff;color:#162f3e}
+dialog #subject,dialog #body{color:inherit}
+dialog #info{color:#50636c}
+@media(prefers-color-scheme:dark){
+ dialog,dialog nav{color-scheme:dark;background-color:#152630;color:#f3f6fa}
+ dialog #info{color:#bacdd6}
+ dialog nav button{background:#223c49;color:#f3f6fa;border-color:#708995}
+ dialog nav button:hover{background:#345361}
+ dialog nav #pin{background:#bde6eb;color:#132d39}
+ dialog nav #pin:hover{background:#d9f6fa}
+}
+</style></head><body>
+<header><div><small>YSNET　/　DIGITAL ARCHIVE</small><h1>YS図書館</h1><div id="status" role="status">蔵書を読み込んでいます…</div></div></header>
+<form hidden id="gate" style="max-width:420px;margin:5vh auto;padding:24px;background:white;border-top:3px solid #b79959">
+<h2>YS図書館に入館</h2><p>登録したGmailアカウントを選んでください。</p>
+<button id="enter">Google アカウントで続行</button>
+<p><label><input style="min-width:0" id="remember" type="checkbox" checked> このブラウザで最長30日間、自動入館する</label><br>共用端末ではチェックを外してください。</p>
+<a id="direct" target="_blank" rel="noopener noreferrer">別タブで図書館を開く ↗</a></form>
+<main hidden><nav><span id="keep"></span><button id="exit" hidden>退館・保存を解除</button></nav><section><small id="label"></small><h2 id="title"></h2><span id="meta"></span><p id="snippet"></p><nav><button id="open">全文を読む</button><button id="draw">YSnetガチャ ↻</button><button id="today">今日の一通に戻る</button><button id="unpin" hidden>指定を解除</button></nav><span id="note">一覧から全文を開くと、今日の一通を自分で選べます。</span></section>
+<h2 id="catalog">蔵書検索</h2><nav><input id="q" type="search" placeholder="件名・本文・投稿者・YSnet:番号" aria-label="検索"><select id="month" aria-label="年月"><option value="">全期間</option></select><select id="author" aria-label="著者"><option value="">全著者</option></select><select id="order" aria-label="並び順"><option>新着順</option><option>古い順</option></select><button id="reset">解除</button></nav>
+<nav><select id="genre" aria-label="分類"><option value="">全分類</option></select><select id="sign" aria-label="署名"><option value="">全署名</option><option value="-">署名未判定</option></select><select id="kind" aria-label="投稿種別"><option value="">すべての投稿</option><option value="1">新規投稿</option><option value="2">返信</option></select></nav>
+<details><summary id="sighead">署名図鑑</summary><p>本文末尾から推定した名義です。選ぶとその署名の投稿を一覧表示します。</p><nav id="book"></nav></details>
+<div id="count" aria-live="polite"></div><div id="list"></div><nav><button id="back">前のページ</button><span id="page"></span><button id="next">次のページ</button></nav>
+<details><summary>統計資料室</summary><pre id="stats"></pre></details></main>
+<dialog><nav><button id="pin">今日の一通に選ぶ</button><button id="close">閉じる</button><button id="prev">← 古い投稿</button><button id="after">新しい投稿 →</button></nav><h2 id="subject"></h2><span id="info"></span><pre id="body"></pre></dialog>
 <script>
-const key='ys-probe-github-v1',out=document.getElementById('result')
-try{
- const old=Number(localStorage.getItem(key))||0
- localStorage.setItem(key,String(old+1))
- out.textContent=localStorage.getItem(key)!==String(old+1)?'保存失敗':old?'引継ぎ成功（'+(old+1)+'回目）':'初回・保存完了'
- document.getElementById('reset').onclick=()=>{localStorage.removeItem(key);out.textContent='削除しました'}
-}catch{out.textContent='保存できません'}
-</script></html>
+const $=x=>document.getElementById(x), put=(x,v)=>$(x).textContent=v, data=/*DATA*/null;
+function annotate(r){
+ const s=r.body.split(/^\s*(?:>|On .{0,220}wrote:|20\d\d[年/.-].{1,180}[:：]\s*$|-----Original Message|このメールは.{0,60}Google|Google グループ.{0,80}登録|--\s*$\n\s*(?:Google|このメール))/im)[0].trim()
+ const lines=s.split('\n').map(t=>t.trim().replace(/^\*+|\*+$/g,'')).filter(t=>t&&!/^[-─━_＝=ー―✦■\s]+$/.test(t))
+ const name=/^(?:[A-Z][A-Z.]{1,12}|Y\.S\. [A-Z &]+COMMITTEE|JJEM(?:[- ].*)?|JJE"M".*|YSnet Science.*|YS Games|TAO Development Team|デイリーYSスポーツ|YS（ロビー大学）|YSゼミ主催.+|(?:運営|担当|訳|法人・アカデミア担当|איש קשר)[:：].+|.{1,45}(?:委員会|事務局|事務室|編集部|対策室|世話人(?:一同)?|研究部門|解析部門|研究班|対策本部|事業部|訂正係|センター|株式会社|管理担当|委員長|委員|制作委員会)(?:[（(].+[）)]|[ 　]+[A-Z]+)?)$/
+ let sig=[]
+ for(const t of lines.slice(-6).reverse()){
+ if(/@|https?:|^※|^(?:TEL|Email|E-mail)[:：]/i.test(t))continue
+ if(t.length<85&&name.test(t)&&!/[。！？]/.test(t)){sig.unshift(t);if(sig.length===2)break}
+ else if(sig.length)break
+ }
+ r.sig=sig.join(' ／ ')
+ const rules=[
+ ['ゲーム・娯楽',/ガチャ|レイド|ゲーム|TRPG|ストライクショット|プレイ|キャラ|大喜利|フェア|掲示板|ランキング/i],
+ ['旅行・交通',/渡航|台北|台湾|搭乗|機内|航空|空港|出発|到着|飛行機|ホテル|airlines|海外旅行|旅客/i],
+ ['公募・就活',/公募|採用|人事|求人|就活|奨学|インターン|選考|内定/],
+ ['研究会・催し',/懇親|ゼミ|ウェビナー|セミナー|研究会|シンポジウム|講義|観望会|談話会|カミングデー|開催|ミーティング|夏の学校|イベント|workshop|seminar/i],
+ ['広告・金融',/決済|ペイ|pay|振込|送金|カード|発売|販売|新登場|キャンペーン|特典|新商品|無料|ポイント|チャージ|受け取|研究費を送/i],
+ ['ニュース・文化',/速報|報道|ニュース|歴史|新聞|独占|判明|発表|受賞|語学|中国語|文学|史料|news/i],
+ ['事務・注意喚起',/事務|注意|重要|提出|勤務|手続|登録|運営|不正|詐欺|警告|迷惑メール|感染|セキュリティ|パスワード/],
+ ['研究・天文',/研究|観測|天文|論文|宇宙|科研費|望遠鏡|TAO|TDE|LFBOT|超新星|arxiv|科学|物理|査読/i]]
+ const tags=t=>rules.filter(([,p])=>p.test(t.normalize('NFKC'))).map(([k])=>k)
+ r.tags=tags(r.title);if(!r.tags.length)r.tags=tags(s.slice(0,300)).slice(0,2)
+ if(!r.tags.length)r.tags=['雑談・その他']
+ r.reply=/^\s*(?:\[YSnet:\s*\d+\]\s*)?re:/i.test(r.title)
+}
+
+function start(rows){
+ rows.forEach(annotate)
+ if(!rows.length)return put('status','まだ投稿がありません')
+ rows.forEach((r,i)=>{r.key=i+1;r.uid=r.id||String(r.key)})
+ rows.sort((a,b)=>a.date.localeCompare(b.date))
+ const meta=r=>[r.date.slice(0,16),r.author,'整理番号 '+r.key,r.tags.join('・'),r.sig?'署名候補：'+r.sig:'',r.num?'YSnet:'+r.num:''].filter(Boolean).join('　')
+ const norm=s=>s.normalize('NFKC').toLowerCase()
+ const keys=rows.map(r=>norm([r.title,r.author,r.sig,...r.tags,r.body].join(' ')))
+ const authors=[...new Set(rows.map(r=>r.author))].sort()
+ for(const a of authors)$('author').add(new Option(a,a))
+ for(const m of new Set(rows.map(r=>r.date.slice(0,7)).reverse()))$('month').add(new Option(m,m))
+ put('status',rows.length+' 通収蔵　／　'+authors.length+' 名義　／　'+rows[0].date.slice(0,10)+' 〜 '+rows.at(-1).date.slice(0,10))
+ document.querySelector('main').hidden=false
+ const counts=new Map()
+ for(const r of rows)if(r.sig)counts.set(r.sig,1+(counts.get(r.sig)||0))
+ put('sighead','署名図鑑　'+counts.size+' 名義候補 ／ '+rows.filter(r=>r.sig).length+' 通')
+ for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1])){
+ const label=k+' ('+n+')';$('sign').add(new Option(label,k))
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('reset').click();$('sign').value=k;document.querySelector('#book').parentElement.open=false;search();$('catalog').scrollIntoView()};$('book').append(b)}
+ for(const k of [...new Set(rows.flatMap(r=>r.tags))].sort())$('genre').add(new Option(k+' ('+rows.filter(r=>r.tags.includes(k)).length+')',k))
+ let chosen,index,page=0,hits=[]
+ function show(i){index=i;let r=rows[i];put('subject',r.title);put('info',meta(r));put('body',r.body||'（本文なし）');$('prev').disabled=!i;$('after').disabled=i===rows.length-1;const d=document.querySelector('dialog');if(!d.open)d.showModal();d.scrollTop=0}
+ $('prev').onclick=()=>show(index-1);$('after').onclick=()=>show(index+1);$('close').onclick=()=>document.querySelector('dialog').close()
+ function feature(i,label){chosen=i;let r=rows[i];put('label',label);put('title',r.title);put('meta',meta(r));put('snippet',r.body.slice(0,160)+(r.body.length>160?'…':''))}
+ function daily(){let day=Math.floor((Date.now()+32400000)/86400000),date=new Date(day*86400000).toISOString().slice(0,10);let n=rows.filter(r=>r.date.slice(0,10)<date).length||rows.length;feature((Math.imul(day^(day>>>16),2654435761)>>>0)%n,'今日のYSnet　／　'+date)}
+ const dayKey=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
+ let pin=null
+ try{pin=JSON.parse(localStorage.getItem('ys-choice-v2'))}catch{}
+ function restore(){
+ const i=pin?.date===dayKey()?rows.findIndex(r=>r.uid===pin.uid):-1
+ $('unpin').hidden=i<0
+ if(i<0)daily();else feature(i,'私の選んだ一通　／　'+dayKey())
+ }
+ function choose(v){
+ pin=v
+ try{localStorage.setItem('ys-choice-v2',JSON.stringify(v));put('note',v?'このブラウザで本日中だけ表示します。':'日替わり表示に戻りました。')}
+ catch{put('note','この画面を開いている間だけ設定が有効です。')}
+ restore()
+ }
+ $('pin').onclick=()=>{choose({date:dayKey(),uid:rows[index].uid});$('close').click();document.querySelector('section').scrollIntoView()}
+ $('unpin').onclick=()=>choose(null)
+ let lastDay=dayKey();setInterval(()=>{if(pass&&lastDay!==dayKey()){lastDay=dayKey();restore();put('note','日付が変わりました。')}},30000)
+ restore();$('today').onclick=restore;$('open').onclick=()=>show(chosen);$('draw').onclick=()=>feature((chosen+1+Math.floor(Math.random()*(rows.length-1)))%rows.length,'YSnetガチャ')
+ function search(){page=0;let q=norm($('q').value.trim()),num=q.match(/^ysnet\s*:\s*(\d+)$/),words=q.split(/\s+/);hits=rows.map((_,i)=>i).filter(i=>{let r=rows[i];return (!$('genre').value||r.tags.includes($('genre').value))&&(!$('sign').value||(r.sig||'-')===$('sign').value)&&(!$('kind').value||r.reply===($('kind').value==='2'))&&r.date.startsWith($('month').value)&&(!$('author').value||r.author===$('author').value)&&(num?+r.num===+num[1]&&!!r.num:words.every(w=>keys[i].includes(w)))})
+ if(!$('order').selectedIndex)hits.reverse();render();if(num&&!hits.length)put('count','該当なし。配信番号を確認できた投稿のみ番号検索できます。')}
+ function render(){put('count',hits.length+' 件');$('list').replaceChildren();for(let i of hits.slice(page*10,page*10+10)){let b=document.createElement('button'),s=document.createElement('span');s.textContent=meta(rows[i]);b.append(s,document.createElement('br'),rows[i].title);b.onclick=()=>show(i);$('list').append(b)}put('page',(page+1)+' / '+Math.max(1,Math.ceil(hits.length/10)));$('back').disabled=!page;$('next').disabled=(page+1)*10>=hits.length}
+ for(let id of ['q','month','author','order','genre','sign','kind'])$(id).oninput=search
+ $('reset').onclick=()=>{$('q').value='';for(let id of ['month','author','order','genre','sign','kind'])$(id).selectedIndex=0;search()}
+ for(let id of ['back','next'])$(id).onclick=()=>{page+=id==='next'?1:-1;render();$('catalog').scrollIntoView()}
+ const tally=f=>[...rows.reduce((m,r)=>m.set(f(r),(m.get(f(r))||0)+1),new Map())].sort((a,b)=>b[1]-a[1]).map(([a,n])=>a+'　'+n+' 通').join('\n')
+ put('stats','本文合計（引用含む） '+rows.reduce((n,r)=>n+Array.from(r.body).length,0).toLocaleString()+' 文字\n\n'+tally(r=>r.date.slice(0,4)+'年')+'\n\n'+tally(r=>r.author));search()
+}
+const endpoint='https://script.google.com/macros/s/AKfycbx2sQP0frO2NSbgCyRmKv8C8kuOi4vSEeGHDieXI1U0jLNiR_2wB8T3SaJfowgWJA8P/exec'
+const storageKey='ys4-'+endpoint.split('/').at(-2)
+async function api(op,params={}){
+ const res=await fetch(endpoint,{method:'POST',credentials:'omit',mode:'cors',redirect:'follow',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({op,...params})})
+ if(!res.ok)throw Error('HTTP '+res.status)
+ const packet=await res.json()
+ if(packet.error||!Object.hasOwn(packet,'value'))throw Error(packet.error||'format')
+ return packet.value
+}
+let pass,expiration
+const form=$('gate'),notice=t=>put('status',t)
+function forget(){try{localStorage.removeItem(storageKey)}catch{}}
+function failed(err){form.hidden=false;if(err?.message==='server'){ $('enter').disabled=false;notice('③ サーバー処理エラー。SHEETのID、Archiveシートと権限を確認してください。');return} $('enter').disabled=false; notice('通信できませんでした。時間をおいて再度お試しください。') }
+function read(p,remember){
+ notice('入館証を確認しています…')
+ api('read',{id:p.id,secret:p.secret}).then(rows=>{
+ if(!rows){forget();form.hidden=false;$('enter').disabled=false;notice('入館証が無効です。再度ログインしてください。');return}
+ pass=p;form.hidden=true
+ let saved=false
+ if(remember)try{const v=JSON.stringify(p);localStorage.setItem(storageKey,v);saved=localStorage.getItem(storageKey)===v}catch{}
+ $('exit').hidden=false
+ put('keep',saved?'自動入館の期限　'+new Date(p.until).toLocaleDateString('ja-JP'):remember?'ブラウザが入館証を保存できません。次回は再入力が必要です。':'今回のみ入館')
+ start(rows)
+ expiration=setInterval(()=>{if(Date.now()>=p.until)clearPage('入館証の有効期限が切れました。')},30000)
+ }).catch(failed)
+}
+function clearPage(message){
+ clearInterval(expiration);forget();pass=null
+ document.body.replaceChildren(document.createTextNode(message+' 再入館はページを再読み込みしてください。'))
+}
+$('exit').onclick=()=>{
+ const p=pass;clearPage('退館しました。')
+ api('leave',{id:p.id,secret:p.secret}).catch(()=>{document.body.textContent='この端末の保存情報を削除しました。サーバー側の失効は未確認です。'})
+}
+const clientId='1077924187357-fitlvm8a77dgspgbf7pff6nsrpqip41b.apps.googleusercontent.com'
+function ready4(msg){form.hidden=false;$('enter').disabled=false;notice(msg)}
+form.onsubmit=e=>{
+ e.preventDefault()
+ if(!window.google?.accounts?.oauth2)return ready4('Googleの認証画面を読み込めません。別タブでお試しください。')
+ $('enter').disabled=true
+ notice('Googleアカウントを選んでください。')
+ try{
+ const entropy=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
+ google.accounts.oauth2.initCodeClient({
+ client_id:clientId,scope:'openid email',include_granted_scopes:false,ux_mode:'popup',select_account:true,
+ error_callback:()=>ready4('ポップアップが閉じられたか、ブロックされました。別タブでも試せます。'),
+ callback:async r=>{
+ if(!r.code)return ready4('ログインが完了しませんでした。')
+ try{
+ const result=await api('enter',{code:r.code,secret:entropy})
+ if(!result)return ready4('登録済みのGmailアカウントを選択してください。')
+ if(result.error)return ready4('認証設定を確認してください（'+result.error+'）')
+ read(result,$('remember').checked)
+ }catch(err){failed(err)}
+ }
+ }).requestCode()
+ }catch{ready4('認証を開始できませんでした。別タブでお試しください。')}
+}
+$('direct').href=location.origin+location.pathname
+form.hidden=true
+api('ping').then(v=>{
+ if(v!=='YS4')throw Error('version')
+ let p;try{p=JSON.parse(localStorage.getItem(storageKey))}catch{}
+ if(p&&p.until>Date.now()&&typeof p.secret==='string'&&typeof p.id==='string')read(p,true)
+ else ready4('YSnetメンバー専用')
+}).catch(()=>notice('接続できません。v4のデプロイURLを確認してください。'))
+</script></body></html>
