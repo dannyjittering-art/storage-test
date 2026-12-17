@@ -21,13 +21,31 @@ dialog #info{color:#50636c}
 <button id="enter">Google アカウントで続行</button>
 <p><label><input style="min-width:0" id="remember" type="checkbox" checked> このブラウザで最長30日間、自動入館する</label><br>共用端末ではチェックを外してください。</p>
 <a id="direct" target="_blank" rel="noopener noreferrer">別タブで図書館を開く ↗</a></form>
-<main hidden><nav><span id="keep"></span><button id="exit" hidden>退館・保存を解除</button></nav><section><small id="label"></small><h2 id="title"></h2><span id="meta"></span><p id="snippet"></p><nav><button id="open">全文を読む</button><button id="draw">YSnetガチャ ↻</button><button id="today">今日の一通に戻る</button><button id="unpin" hidden>指定を解除</button></nav><span id="note">一覧から全文を開くと、今日の一通を自分で選べます。</span></section>
+<main hidden><nav><span id="keep"></span><button id="toVote" style="background:#163d50;color:white">YS人気投票 →</button><a href="#results">投票結果</a><button id="exit" hidden>退館・保存を解除</button></nav><section><small id="label"></small><h2 id="title"></h2><span id="meta"></span><p id="snippet"></p><nav><button id="open">全文を読む</button><button id="draw">YSnetガチャ ↻</button><button id="today">今日の一通に戻る</button><button id="unpin" hidden>指定を解除</button></nav><span id="note">一覧から全文を開くと、今日の一通を自分で選べます。</span></section>
 <h2 id="catalog">蔵書検索</h2><nav><input id="q" type="search" placeholder="件名・本文・投稿者・YSnet:番号" aria-label="検索"><select id="month" aria-label="年月"><option value="">全期間</option></select><select id="author" aria-label="著者"><option value="">全著者</option></select><select id="order" aria-label="並び順"><option>新着順</option><option>古い順</option></select><button id="reset">解除</button></nav>
 <nav><select id="genre" aria-label="分類"><option value="">全分類</option></select><select id="sign" aria-label="署名"><option value="">全署名</option><option value="-">署名未判定</option></select><select id="kind" aria-label="投稿種別"><option value="">すべての投稿</option><option value="1">新規投稿</option><option value="2">返信</option></select></nav>
 <details><summary id="sighead">署名図鑑</summary><p>本文末尾から推定した名義です。選ぶとその署名の投稿を一覧表示します。</p><nav id="book"></nav></details>
 <div id="count" aria-live="polite"></div><div id="list"></div><nav><button id="back">前のページ</button><span id="page"></span><button id="next">次のページ</button></nav>
-<details><summary>統計資料室</summary><pre id="stats"></pre></details></main>
-<dialog><nav><button id="pin">今日の一通に選ぶ</button><button id="close">閉じる</button><button id="prev">← 古い投稿</button><button id="after">新しい投稿 →</button></nav><h2 id="subject"></h2><span id="info"></span><pre id="body"></pre></dialog>
+<details><summary>統計資料室</summary><pre id="stats"></pre></details></main><div id="poll" style="max-width:940px;margin:auto;padding:24px 5%" hidden>
+<nav><button id="returnLib">← 蔵書検索へ戻る</button><a href="#results">投票結果を見る</a><button id="refreshVotes">更新</button></nav>
+<section><small>YS LIBRARY　/　POPULAR VOTE</small><h2>YS人気投票</h2>
+<b id="pollRound"></b><p id="rules">円換算した合計で順位が決まります。架空の投票単位で、支払いは発生しません。</p>
+<label for="findVote">候補を検索</label><input style="width:100%" id="findVote" type="search" placeholder="件名・YSnet番号・投稿者">
+<select style="width:100%;margin:10px 0" size="5" aria-label="投票候補" id="candidate"></select>
+<h3 id="selectedVote"></h3><nav><button id="readVote">本文を読む</button><label>数量 <input id="points" style="width:9em;min-width:0" inputmode="numeric" value="1"></label><select aria-label="単位" id="unit"><option>円</option></select><button id="sendVote" style="background:#163d50;color:white">投票する</button></nav>
+<strong style="display:block;overflow-wrap:anywhere" id="converted"></strong>
+<details><summary>新しい単位を登録</summary>
+<p>登録すると全員が使えます。登録後の変更はできません。単位名は10文字以内、数量とレートは半角数字で1以上、先頭の0なし（最大1500桁）。</p>
+<nav>1 <input id="uname" aria-label="単位名" placeholder="例　YS"> ＝ <input id="urate" aria-label="換算額" placeholder="例　100" inputmode="numeric"> 円 <button id="reg">登録</button></nav></details>
+<div style="overflow-wrap:anywhere" role="status" id="voteMessage"></div></section>
+</div><div id="resultsPage" hidden style="max-width:940px;margin:auto;padding:24px 5%">
+<nav><a href="#library">← 図書館</a><a href="#vote">投票する</a><button id="reloadRank">集計を更新</button></nav>
+<section><small>YS LIBRARY　/　RESULTS</small><h2>YS人気投票 結果</h2>
+<nav><select id="roundSelect" aria-label="開催回"></select><span id="rankStatus" role="status"></span></nav>
+<details id="manageVote" hidden><summary>管理者用・次の回を始める</summary>
+<p>今回の受付を終了し、次の回を0円から始めます。過去の結果と登録単位は残ります。元の回には戻せません。</p>
+<button id="nextRound">今回を終了して次の回へ</button></details></section><p id="summaryVote"></p><div id="ranking"></div></div>
+<dialog><nav><button id="fromBook">この投稿に投票</button><button id="pin">今日の一通に選ぶ</button><button id="close">閉じる</button><button id="prev">← 古い投稿</button><button id="after">新しい投稿 →</button></nav><h2 id="subject"></h2><span id="info"></span><pre id="body"></pre></dialog>
 <script>
 const $=x=>document.getElementById(x), put=(x,v)=>$(x).textContent=v, data=/*DATA*/null;
 function annotate(r){
@@ -56,6 +74,138 @@ function annotate(r){
  r.reply=/^\s*(?:\[YSnet:\s*\d+\]\s*)?re:/i.test(r.title)
 }
 
+
+function digitsYS(s){return typeof s==='string'&&s.length<=1500&&/^[1-9][0-9]*$/.test(s)}
+function nameYS(s){return typeof s==='string'&&Array.from(s).length<=10&&/^[\p{L}\p{N}\p{So}ー々・]+$/u.test(s)&&s.normalize('NFKC')===s}
+function pollUI(rows,show,current){
+ const items=rows.map((r,i)=>({key:r.id,i,label:(r.num?'YSnet:'+r.num:'No.'+r.key)+'　'+r.title+'　／ '+r.author+'　'+r.date})).reverse()
+ const list=$('candidate'), find=$('findVote'), send=$('sendVote'), msg=t=>put('voteMessage',t)
+ let activeRound=0,displayRound=0,view=0,revision=0,preselect=null, busy=false,pending=null,units=new Map([['円','1']])
+ const unit=$('unit'),points=$('points')
+ function preview(){
+  const rate=units.get(unit.value)
+  put('converted',digitsYS(points.value)&&rate?'1 '+unit.value+' ＝ '+BigInt(rate).toLocaleString()+' 円　｜　今回の投票 '+(BigInt(points.value)*BigInt(rate)).toLocaleString()+' 円':'数量は半角数字で1以上、先頭の0なし（最大1500桁）')
+ }
+ for(const el of [points,$('urate')]){
+  el.autocomplete='off'
+  el.onbeforeinput=e=>{if(e.data&&/[^0-9]/.test(e.data)){e.preventDefault();msg('半角数字のみ入力できます。')}}
+  el.oninput=()=>{if(/[^0-9]/.test(el.value)){el.value='';msg('半角数字のみ入力できます。')}preview()}
+ }
+ unit.onchange=preview
+ function optionsYS(data,key=unit.value){
+  units=new Map(data);unit.replaceChildren()
+  for(const name of units.keys())unit.add(new Option(name,name))
+  unit.value=units.has(key)?key:'円';preview()
+ }
+ $('reg').onclick=async()=>{
+  if(busy)return
+  const name=$('uname').value.normalize('NFKC'),rate=$('urate').value
+  if(Array.from($('uname').value).length>10||!nameYS(name))return msg('単位名は文字・数字・中点・一部の記号で10文字以内です。')
+  if(!digitsYS(rate))return msg('レートは半角数字で1以上、先頭の0なし（最大1500桁）です。')
+  if(!confirm('1 '+name+' ＝ '+rate+' 円で全員に公開しますか？'))return
+  busy=true;chooseVote()
+  try{
+   const data=await api('registerUnit',{id:pass.id,secret:pass.secret,unit:name,rate})
+   if(data?.duplicate)return msg('その単位名は登録済みです。')
+   optionsYS(data.units,name);msg(name+' を登録し、選択しました。')
+   $('uname').value=$('urate').value=''
+  }catch{if(pass)msg('登録を確認できません。集計を更新してください。')}
+  finally{busy=false;if(pass)chooseVote()}
+ }
+ const selected=()=>items.find(x=>x.key===list.value)
+ function chooseVote(){
+  put('selectedVote',selected()?.label||'該当なし')
+  $('reg').disabled=busy;send.disabled=busy||!activeRound||!selected();$('readVote').disabled=!selected()
+ }
+ function fill(key){
+  list.replaceChildren()
+  for(const x of items)if(x.label.normalize('NFKC').toLowerCase().includes(find.value.trim().normalize('NFKC').toLowerCase()))list.add(new Option(x.label,x.key))
+  if(list.length)list.selectedIndex=0
+  if(key)list.value=key
+  chooseVote()
+ }
+ function rank(records){
+  const totals=new Map()
+  for(const [k,n] of records)totals.set(k,(totals.get(k)||0n)+BigInt(n))
+  let ranked=items.filter(x=>totals.has(x.key)).map(x=>({...x,n:totals.get(x.key)})).sort((a,b)=>a.n===b.n?0:a.n>b.n?-1:1)
+  put('summaryVote',ranked.length?ranked.length+'作品　合計 '+ranked.reduce((s,x)=>s+x.n,0n).toLocaleString()+' 円':'まだ投票はありません。')
+  $('ranking').replaceChildren()
+  let pos
+  ranked.forEach((x,i)=>{
+   if(!i||x.n!==ranked[i-1].n)pos=i+1
+   const b=document.createElement('button')
+   b.style.cssText='width:100%;text-align:left;padding:14px;border:0;border-bottom:1px solid #ddd;overflow-wrap:anywhere'
+   b.textContent=pos+'位　'+x.n.toLocaleString()+' 円　｜　'+x.label
+   b.onclick=()=>openVote(x.key);$('ranking').append(b)
+  })
+ }
+ async function update(ballot){
+  if(busy)return
+  if(!ballot)activeRound=0
+  busy=true;chooseVote();$('refreshVotes').disabled=true
+  msg(ballot?'投票中…':'集計中…')
+  try{
+   const data=await api(ballot?'unitsVote':'ranking',{version:3,round:activeRound,id:pass.id,secret:pass.secret,...ballot})
+   if(!data){msg('受付できません。入館証と蔵書を確認してください。');return}
+   if(data.stale){activeRound=0;pending=null;return msg('投票回が変わりました。更新して再度確認してください。')}
+   if(!data.current)throw Error('old')
+   activeRound=data.current;put('pollRound','第'+activeRound+'回 受付中');optionsYS(data.units)
+   if(ballot){pending=null;if(location.hash==='#results')results()}
+   msg(ballot?ballot.amount+' '+ballot.unit+' を受け付けました。':'')
+  }catch{if(pass)msg(ballot?'受付未確認。同じ候補・票数で再試行できます。':'集計できません。APIの更新を確認してください。')}
+  finally{busy=false;if(pass){chooseVote();$('refreshVotes').disabled=false}}
+ }
+ async function results(reset=false){
+  const rev=++revision
+  const status=t=>put('rankStatus',t)
+  $('manageVote').hidden=true;$('roundSelect').disabled=true;$('reloadRank').disabled=true
+  put('summaryVote','');$('ranking').replaceChildren();status('集計中…')
+  try{
+   const data=await api(reset?'nextRound':'ranking',{version:3,id:pass.id,secret:pass.secret,view,round:displayRound,confirm:reset?'第'+displayRound+'回を終了':''})
+   if(rev!==revision||!pass)return
+   if(!data?.current)throw Error('refresh')
+   displayRound=data.current;view=data.round
+   const sel=$('roundSelect');sel.replaceChildren()
+   for(let i=displayRound;i>=1;i--)sel.add(new Option('第'+i+'回'+(i===displayRound?'（受付中）':'（終了）'),String(i)))
+   sel.value=String(view)
+   rank(data.votes);status('第'+view+'回の集計')
+   $('manageVote').hidden=!data.admin||displayRound!==view
+   $('manageVote').open=false
+  }catch{if(pass&&rev===revision)status('処理結果を確認できません。集計を更新してください。')}
+  finally{if(pass&&rev===revision){$('roundSelect').disabled=false;$('reloadRank').disabled=false}}
+ }
+ $('nextRound').onclick=()=>{
+  const phrase='第'+displayRound+'回を終了'
+  if(prompt('新しい回を開始するには「'+phrase+'」と入力してください。')===phrase)results(true)
+ }
+ $('roundSelect').onchange=e=>{view=Number(e.target.value);results()}
+ $('reloadRank').onclick=()=>{view=0;results()}
+ function route(){
+  if(!pass)return
+  revision++
+  const v=location.hash==='#vote',r=location.hash==='#results'
+  document.querySelector('main').hidden=v||r;$('poll').hidden=!v;$('resultsPage').hidden=!r
+  if(r){view=0;results()}
+  if(v){find.value='';fill(preselect);preselect=null;update()}
+  window.scrollTo(0,0)
+ }
+ function openVote(key){preselect=key;if(location.hash==='#vote')route();else location.hash='vote'}
+ $('toVote').onclick=()=>openVote()
+ $('fromBook').onclick=()=>{document.querySelector('dialog').close();openVote(rows[current()].id)}
+ $('returnLib').onclick=()=>{location.hash='library'}
+ window.addEventListener('hashchange',route)
+ queueMicrotask(route)
+ $('readVote').onclick=()=>show(selected().i)
+ find.oninput=()=>fill();list.onchange=chooseVote
+ $('refreshVotes').onclick=()=>update()
+ send.onclick=()=>{
+  const amount=points.value,key=list.value
+  if(!/^[1-9][0-9]*$/.test(amount)||amount.length>1500)return msg('1以上の整数を1500桁以内で入力してください。')
+  if(!confirm('第'+activeRound+'回　'+selected().label+' に '+amount+' '+unit.value+'（'+(BigInt(amount)*BigInt(units.get(unit.value))).toLocaleString()+' 円）を加算しますか？'))return
+  if(!pending||pending.amount!==amount||pending.key!==key||pending.unit!==unit.value)pending={unit:unit.value,key,amount,token:crypto.randomUUID()}
+  update(pending)
+ }
+}
 function start(rows){
  rows.forEach(annotate)
  if(!rows.length)return put('status','まだ投稿がありません')
@@ -77,6 +227,7 @@ function start(rows){
  const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('reset').click();$('sign').value=k;document.querySelector('#book').parentElement.open=false;search();$('catalog').scrollIntoView()};$('book').append(b)}
  for(const k of [...new Set(rows.flatMap(r=>r.tags))].sort())$('genre').add(new Option(k+' ('+rows.filter(r=>r.tags.includes(k)).length+')',k))
  let chosen,index,page=0,hits=[]
+ pollUI(rows,show,()=>index)
  function show(i){index=i;let r=rows[i];put('subject',r.title);put('info',meta(r));put('body',r.body||'（本文なし）');$('prev').disabled=!i;$('after').disabled=i===rows.length-1;const d=document.querySelector('dialog');if(!d.open)d.showModal();d.scrollTop=0}
  $('prev').onclick=()=>show(index-1);$('after').onclick=()=>show(index+1);$('close').onclick=()=>document.querySelector('dialog').close()
  function feature(i,label){chosen=i;let r=rows[i];put('label',label);put('title',r.title);put('meta',meta(r));put('snippet',r.body.slice(0,160)+(r.body.length>160?'…':''))}
