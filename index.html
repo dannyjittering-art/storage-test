@@ -77,6 +77,37 @@ function annotate(r){
 
 function digitsYS(s){return typeof s==='string'&&s.length<=1500&&/^[1-9][0-9]*$/.test(s)}
 function nameYS(s){return typeof s==='string'&&Array.from(s).length<=10&&/^[\p{L}\p{N}\p{So}ー々・]+$/u.test(s)&&s.normalize('NFKC')===s}
+function askYS(message,action,phrase){
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog')
+  d.style.cssText='width:min(92%,32rem);border-radius:14px;overflow-wrap:anywhere'
+  d.setAttribute('aria-label',action+'の確認')
+  const p=document.createElement('p'),bar=document.createElement('nav')
+  p.textContent=message
+  d.append(p)
+  const cancel=document.createElement('button'),ok=document.createElement('button')
+  cancel.textContent='キャンセル'
+  ok.textContent=action
+  ok.style.cssText='background:#163d50;color:white'
+  let input
+  if(phrase){
+   input=document.createElement('input')
+   input.setAttribute('aria-label',message)
+   input.style.width='100%'
+   input.oninput=()=>{ok.disabled=input.value!==phrase}
+   ok.disabled=true
+   d.append(input)
+  }
+  cancel.onclick=()=>d.close()
+  ok.onclick=()=>{if(!phrase||input.value===phrase)d.close('ok')}
+  bar.append(cancel,ok)
+  d.append(bar)
+  d.onclose=()=>{d.remove();resolve(d.returnValue==='ok')}
+  document.body.append(d)
+  d.showModal()
+  ;(input||cancel).focus()
+ })
+}
 function pollUI(rows,show,current){
  const items=rows.map((r,i)=>({key:r.id,i,label:(r.num?'YSnet:'+r.num:'No.'+r.key)+'　'+r.title+'　／ '+r.author+'　'+r.date})).reverse()
  const list=$('candidate'), find=$('findVote'), send=$('sendVote'), msg=t=>put('voteMessage',t)
@@ -102,7 +133,7 @@ function pollUI(rows,show,current){
   const name=$('uname').value.normalize('NFKC'),rate=$('urate').value
   if(Array.from($('uname').value).length>10||!nameYS(name))return msg('単位名は文字・数字・中点・一部の記号で10文字以内です。')
   if(!digitsYS(rate))return msg('レートは半角数字で1以上、先頭の0なし（最大1500桁）です。')
-  if(!confirm('1 '+name+' ＝ '+rate+' 円で全員に公開しますか？'))return
+  if(!await askYS('1 '+name+' ＝ '+rate+' 円で全員に公開しますか？','登録を確定'))return
   busy=true;chooseVote()
   try{
    const data=await api('registerUnit',{id:pass.id,secret:pass.secret,unit:name,rate})
@@ -174,9 +205,9 @@ function pollUI(rows,show,current){
   }catch{if(pass&&rev===revision)status('処理結果を確認できません。集計を更新してください。')}
   finally{if(pass&&rev===revision){$('roundSelect').disabled=false;$('reloadRank').disabled=false}}
  }
- $('nextRound').onclick=()=>{
+ $('nextRound').onclick=async()=>{
   const phrase='第'+displayRound+'回を終了'
-  if(prompt('新しい回を開始するには「'+phrase+'」と入力してください。')===phrase)results(true)
+  if(await askYS('新しい回を開始するには「'+phrase+'」と入力してください。','次の回を開始',phrase))results(true)
  }
  $('roundSelect').onchange=e=>{view=Number(e.target.value);results()}
  $('reloadRank').onclick=()=>{view=0;results()}
@@ -198,10 +229,10 @@ function pollUI(rows,show,current){
  $('readVote').onclick=()=>show(selected().i)
  find.oninput=()=>fill();list.onchange=chooseVote
  $('refreshVotes').onclick=()=>update()
- send.onclick=()=>{
+ send.onclick=async()=>{
   const amount=points.value,key=list.value
   if(!/^[1-9][0-9]*$/.test(amount)||amount.length>1500)return msg('1以上の整数を1500桁以内で入力してください。')
-  if(!confirm('第'+activeRound+'回　'+selected().label+' に '+amount+' '+unit.value+'（'+(BigInt(amount)*BigInt(units.get(unit.value))).toLocaleString()+' 円）を加算しますか？'))return
+  if(!await askYS('第'+activeRound+'回　'+selected().label+' に '+amount+' '+unit.value+'（'+(BigInt(amount)*BigInt(units.get(unit.value))).toLocaleString()+' 円）を加算しますか？','投票を確定'))return
   if(!pending||pending.amount!==amount||pending.key!==key||pending.unit!==unit.value)pending={unit:unit.value,key,amount,token:crypto.randomUUID()}
   update(pending)
  }
